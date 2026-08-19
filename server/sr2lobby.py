@@ -50,6 +50,7 @@ import time
 import traceback
 
 import c203
+import discord
 
 PORT = int(os.environ.get("SR2_PORT", "7654"))
 
@@ -842,6 +843,23 @@ class Lobby:
             m[off:off + len(raw)] = raw
         client.send(c203.sign(bytes(m)), "C203_LaunchModule")
         client.racing = True        # the race module owns this player now
+    
+    def discord_new_player(self, client):
+        # Announce a new player to Discord.
+        playerName = discord.escape(client.realname.decode("shift_jis"))
+        content = f"Player **{playerName}** has joined the lobby"
+        lobbyPlayers = [discord.escape(c.realname.decode("shift_jis")) for c in self.roster()]
+        embedText = '\n'.join(lobbyPlayers)
+        discord.notification(content, "Lobby players",  embedText)
+
+    def discord_new_team(self, client):
+        # Announce a new team to Discord.
+        playerName = discord.escape(client.realname.decode("shift_jis"))
+        teamName = discord.escape(client.team.decode("shift_jis"))
+        content = f"Player **{playerName}** created team **{teamName}**"
+        lobbyPlayers = [discord.escape(c.realname.decode("shift_jis")) for c in self.roster()]
+        embedText = '\n'.join(lobbyPlayers)
+        discord.notification(content, "Lobby players",  embedText)
 
     def handle(self, client, msg):
         # THE DAPI RELAY. After LaunchModule the race layer streams frames with
@@ -908,7 +926,7 @@ class Lobby:
             # Shift-JIS and must go back on the wire byte for byte.
             wanted = msg[0x1a:0x2e].split(b"\0")[0]
             client.realname = self.unique_name(wanted, client)
-            reported = client.realname.decode("latin1", "replace")
+            reported = client.realname.decode("shift_jis", "replace")
             log(f"{client.name} logged in (the client calls itself {reported!r})")
             if client.realname != wanted:
                 # Tell the client which name it actually got, with
@@ -932,6 +950,7 @@ class Lobby:
             self.announce(client.room, client.realname + b" has joined")
             self.send_room_lists(client)
             self.send_motd(client)          # the welcome block, this player only
+            self.discord_new_player(client) # announce the join to Discord
 
         elif t == 530:
             # CREATE TEAM. 82 bytes: the team name at 0x1a in Shift-JIS, a
@@ -995,6 +1014,7 @@ class Lobby:
             # NAME at 0x56 to a team id, and that lookup only succeeds once the
             # team is known to the client. Only this player's record changed.
             self.push_user(client)
+            self.discord_new_team(client)
 
         elif t == 515:
             # The LOBBY list request. Its sender clears the list-mode flag, so
