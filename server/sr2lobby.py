@@ -180,7 +180,7 @@ LAUNCH_SETTLE = float(os.environ.get("SR2_LAUNCH_SETTLE", "0"))
 # UTF-8, not the platform default. Team and player names arrive in Shift-JIS,
 # and a decoded name raised UnicodeEncodeError inside the log call on a cp1252
 # console, which killed the server the moment a player created a team.
-LOG = open("sr2lobby.log", "w", encoding="utf-8")
+#LOG = open("sr2lobby.log", "w", encoding="utf-8")
 
 
 def log(msg):
@@ -190,8 +190,8 @@ def log(msg):
     except UnicodeEncodeError:
         # The console keeps the platform encoding even when the file does not.
         print(line.encode("ascii", "backslashreplace").decode(), flush=True)
-    LOG.write(line + "\n")
-    LOG.flush()
+    #LOG.write(line + "\n")
+    #LOG.flush()
 
 
 def sjis_trim(raw, limit):
