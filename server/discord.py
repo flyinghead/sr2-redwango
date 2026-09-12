@@ -69,7 +69,7 @@ def escape(text):
     s = str(text)
     # Escape backslash first to avoid double-escaping later characters
     s = s.replace("\\", "\\\\")
-    for ch in ('*', '_', '~', '`', '<', '>', ':', '|', '@'):
+    for ch in ('*', '_', '~', '`', '<', '>', ':', '[', '@', '|'):
         s = s.replace(ch, "\\" + ch)
     return s
 

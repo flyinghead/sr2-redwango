@@ -1,0 +1,15 @@
+[Unit]
+Description=Sega Rally 2 DWANGO lobby server
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=1
+User=dcnet
+ExecStart=python3 -B /usr/local/share/sr2-redwango/sr2lobby.py
+StandardOutput=append:/var/local/log/sr2-redwango.log
+
+[Install]
+WantedBy=multi-user.target

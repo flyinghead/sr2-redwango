@@ -52,7 +52,7 @@ import traceback
 import c203
 import discord
 
-PORT = int(os.environ.get("SR2_PORT", "7654"))
+PORT = int(os.environ.get("SR2_PORT", "7657"))
 
 LOBBY_NAME = "SEGA RALLY 2"
 # A label for the LOG ONLY, one per connection, counted upward without a limit.
@@ -1479,10 +1479,10 @@ class Lobby:
                         if not client.race_seen:
                             client.race_seen = True
                             client.race_first = time.time()
-                        node = rec[0] if rec else 0
-                        log(f"  RACE 70{end:02x} from {client.name} node={node} "
-                            f"len={len(rec)} head={rec[:8].hex()} tail={rec[-4:].hex()} "
-                            f"-> {','.join(c.name for c in peers)}")
+                        #node = rec[0] if rec else 0
+                        #log(f"  RACE 70{end:02x} from {client.name} node={node} "
+                        #    f"len={len(rec)} head={rec[:8].hex()} tail={rec[-4:].hex()} "
+                        #    f"-> {','.join(c.name for c in peers)}")
                         for c in peers:
                             try:
                                 c.queue(c203.frame_race(rec, end))
