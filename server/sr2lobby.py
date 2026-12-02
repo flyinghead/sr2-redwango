@@ -528,6 +528,7 @@ class Lobby:
                 self.launching.discard((room, team))
                 self.launched.discard((room, team))
                 log(f"  team {team!r} is empty now, forgetting it")
+                status.deleteGame()
             elif not any(m.leader for m in members):
                 # the leader left. Promote someone, or the team is stuck: the
                 # start command is shown to the leader only.
@@ -953,7 +954,7 @@ class Lobby:
             self.send_room_lists(client)
             self.send_motd(client)          # the welcome block, this player only
             self.discord_new_player(client) # announce the join to Discord
-            status.join(client.addr[0], client.addr[1], client.name)
+            status.join(client.addr[0], client.addr[1], client.realname.decode("shift_jis", "replace"))
 
         elif t == 530:
             # CREATE TEAM. 82 bytes: the team name at 0x1a in Shift-JIS, a
@@ -1429,7 +1430,7 @@ class Lobby:
                     log(f"{client.name} disconnected")
                     # depart() already told the room, with one C203_DELUSER
                     self.depart(client, "disconnected")
-                    status.leave(client.addr[0], client.addr[1], client.name)
+                    status.leave(client.addr[0], client.addr[1], client.realname.decode("shift_jis", "replace"))
                     del self.clients[s]
                     s.close()
                     continue
