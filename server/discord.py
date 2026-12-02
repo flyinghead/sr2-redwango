@@ -15,36 +15,21 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import dcnet
+
+
 CONFDIR = "/usr/local/etc/dcnet"
 CONF_FILE = CONFDIR + "/discord.conf"
 Config = {}
 webhook = ""
 initialized = False
 
-def readConfig():
-    try:
-        with open(CONF_FILE) as myfile:
-            for line in myfile:
-                if line.strip().startswith(tuple(['#', ';'])):
-                    continue
-                name, var = line.partition("=")[::2]
-                name = name.strip()
-                var = var.strip()
-                if name == "":
-                    continue
-                values = var.split(",")
-                for i in range(0, len(values)):
-                    values[i] = values[i].strip()
-                Config[name] = values
-    except FileNotFoundError:
-        print("discord.conf file not found, disabling Discord notifications")
-
 def init():
-    global webhook, initialized
+    global webhook, initialized, Config
     if initialized:
         return
     initialized = True
-    readConfig()
+    Config = dcnet.readConfig(CONF_FILE)
     disabled = Config.get("disabled-games", [])
     if "segarally2" in disabled:
         return

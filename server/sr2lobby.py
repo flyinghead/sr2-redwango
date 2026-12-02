@@ -51,6 +51,7 @@ import traceback
 
 import c203
 import discord
+import status
 
 PORT = int(os.environ.get("SR2_PORT", "7657"))
 
@@ -479,6 +480,7 @@ class Lobby:
                 self.launching.discard((client.room, team))
                 self.launched.discard((client.room, team))
                 log(f"  team {team!r} is empty now, forgetting it")
+                status.deleteGame()
             elif not any(m.leader for m in members):
                 # Same rule as depart(): a team with no leader cannot start a
                 # race, because only the leader is shown the start command.
@@ -951,6 +953,7 @@ class Lobby:
             self.send_room_lists(client)
             self.send_motd(client)          # the welcome block, this player only
             self.discord_new_player(client) # announce the join to Discord
+            status.join(client.addr[0], client.addr[1], client.name)
 
         elif t == 530:
             # CREATE TEAM. 82 bytes: the team name at 0x1a in Shift-JIS, a
@@ -1015,6 +1018,7 @@ class Lobby:
             # team is known to the client. Only this player's record changed.
             self.push_user(client)
             self.discord_new_team(client)
+            status.createGame()
 
         elif t == 515:
             # The LOBBY list request. Its sender clears the list-mode flag, so
@@ -1425,6 +1429,7 @@ class Lobby:
                     log(f"{client.name} disconnected")
                     # depart() already told the room, with one C203_DELUSER
                     self.depart(client, "disconnected")
+                    status.leave(client.addr[0], client.addr[1], client.name)
                     del self.clients[s]
                     s.close()
                     continue
@@ -1491,7 +1496,9 @@ class Lobby:
 
 
 if __name__ == "__main__":
+    status.init()
     try:
         Lobby().run()
     except KeyboardInterrupt:
         log("stopped")
+    status.term()
