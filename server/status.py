@@ -83,13 +83,13 @@ def ping(serverId = GameId):
 def createGame(gameId = GameId):
     if not statusUrl:
         return
-    url = statusUrl + "/game/create"
+    url = statusUrl + "/game/creategame"
     postId(url, gameId)
 
 def deleteGame(gameId = GameId):
     if not statusUrl:
         return
-    url = statusUrl + "/game/delete"
+    url = statusUrl + "/game/deletegame"
     postId(url, gameId)
 
 def postJoinLeave(url, gameId, ip, port, playerName):
